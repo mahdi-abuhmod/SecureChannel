@@ -1,0 +1,30 @@
+"""Protocol constants for SecureChannel v1."""
+
+PROTOCOL_NAME = b"SecureChannel"
+PROTOCOL_VERSION = 1
+TRANSCRIPT_LABEL = b"SecureChannel-v1 transcript"
+KEY_SCHEDULE_LABEL = b"SecureChannel-v1 key schedule"
+
+ROLE_CLIENT = "client"
+ROLE_SERVER = "server"
+
+HANDSHAKE_CLIENT_HELLO = 1
+HANDSHAKE_SERVER_HELLO = 2
+HANDSHAKE_CLIENT_AUTH = 3
+HANDSHAKE_SERVER_AUTH = 4
+
+AUTH_MODE_PSK = "psk"
+AUTH_MODE_ED25519 = "ed25519"  # BONUS placeholder mode
+
+KEX_MODE_X25519 = "x25519"
+KEX_MODE_HYBRID = "x25519+ml-kem-512"  # BONUS placeholder mode
+
+MSG_TYPE_CHAT = 1
+MSG_TYPE_FILE_CHUNK = 2  # BONUS placeholder message type
+
+X25519_PUBLIC_KEY_SIZE = 32
+HMAC_TAG_SIZE = 32
+AEAD_KEY_SIZE = 32
+AEAD_NONCE_SIZE = 12
+AEAD_TAG_SIZE = 16
+MAX_IDENTITY_LEN = 255

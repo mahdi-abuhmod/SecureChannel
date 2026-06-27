@@ -1,0 +1,48 @@
+"""Interactive SecureChannel client."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import threading
+
+from ..network.client_socket import connect
+from ..protocol.handshake import client_handshake
+from ..protocol.secure_channel import SecureChannel
+from .config import add_common_args, psk_from_text
+
+
+def _receive_loop(channel: SecureChannel) -> None:
+    while True:
+        try:
+            msg = channel.receive()
+        except Exception as exc:
+            print(f"\n[receive stopped: {exc}]", file=sys.stderr)
+            return
+        print(f"\n{msg.header.sender_id.decode(errors='replace')}: {msg.plaintext.decode(errors='replace')}")
+        print("> ", end="", flush=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="SecureChannel client")
+    add_common_args(parser)
+    parser.add_argument("--client-id", default="client")
+    parser.add_argument("--server-id", default="server")
+    args = parser.parse_args()
+
+    psk = psk_from_text(args.psk)
+    sock = connect(args.host, args.port)
+    result = client_handshake(sock, psk, args.client_id.encode(), args.server_id.encode())
+    channel = SecureChannel.from_handshake(sock, result)
+    print("SecureChannel established. Type messages, Ctrl+C to quit.")
+
+    thread = threading.Thread(target=_receive_loop, args=(channel,), daemon=True)
+    thread.start()
+    try:
+        while True:
+            text = input("> ")
+            channel.send(text.encode("utf-8"))
+    except (KeyboardInterrupt, EOFError):
+        print("\nclosing")
+    finally:
+        sock.close()
